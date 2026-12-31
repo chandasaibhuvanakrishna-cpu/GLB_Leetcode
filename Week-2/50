@@ -1,0 +1,22 @@
+class Solution {
+    public double myPow(double x, int n) {
+        long exp = n;
+        boolean negative = exp < 0;
+        if (negative) {
+            exp = -exp;
+        }
+
+        double result = 1.0;
+        double current = x;
+
+        while (exp > 0) {
+            if ((exp & 1L) == 1L) {
+                result *= current;
+            }
+            current *= current;
+            exp >>= 1;
+        }
+
+        return negative ? 1.0 / result : result;
+    }
+}
