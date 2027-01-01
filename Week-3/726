@@ -1,0 +1,57 @@
+import java.util.*;
+
+class Solution {
+    public String countOfAtoms(String formula) {
+        int n = formula.length();
+        Deque<TreeMap<String, Integer>> stack = new ArrayDeque<>();
+        stack.push(new TreeMap<>());
+
+        int i = 0;
+        while (i < n) {
+            char c = formula.charAt(i);
+
+            if (c == '(') {
+                stack.push(new TreeMap<>());
+                i++;
+            } else if (c == ')') {
+                i++;
+                int startNum = i;
+                while (i < n && Character.isDigit(formula.charAt(i))) {
+                    i++;
+                }
+                int mult = (startNum == i) ? 1 : Integer.parseInt(formula.substring(startNum, i));
+
+                TreeMap<String, Integer> inner = stack.pop();
+                TreeMap<String, Integer> outer = stack.peek();
+                for (Map.Entry<String, Integer> entry : inner.entrySet()) {
+                    outer.merge(entry.getKey(), entry.getValue() * mult, Integer::sum);
+                }
+            } else {
+                int startName = i;
+                i++;
+                while (i < n && Character.isLowerCase(formula.charAt(i))) {
+                    i++;
+                }
+                String atom = formula.substring(startName, i);
+
+                int startNum = i;
+                while (i < n && Character.isDigit(formula.charAt(i))) {
+                    i++;
+                }
+                int count = (startNum == i) ? 1 : Integer.parseInt(formula.substring(startNum, i));
+
+                stack.peek().merge(atom, count, Integer::sum);
+            }
+        }
+
+        TreeMap<String, Integer> total = stack.pop();
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, Integer> entry : total.entrySet()) {
+            sb.append(entry.getKey());
+            if (entry.getValue() > 1) {
+                sb.append(entry.getValue());
+            }
+        }
+        return sb.toString();
+    }
+}
